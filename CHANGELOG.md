@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Notes
 
 - Runtime code (`index.js`, `engine.mjs`, `core.mjs`) and default configuration are unchanged from 1.0.0.
-- npm registry publication still requires the maintainer's npm login; this release is distributed from GitHub.
+- Published to npm as `dsh-token-thrift@1.1.0` on 2026-12-25 (MIT, public). The registry tarball contains the same 16 files and shasum `2b39c1b6dd990cf95c61f04bf1b4c8a0e46d36de`; the GitHub Release remains available as an alternative.
 
 ## [1.0.0] - 2026-12-20
 

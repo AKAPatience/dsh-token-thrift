@@ -29,7 +29,16 @@ Token Thrift is a **host-only, zero-dependency DeepSeek Harness (DSH) plugin** t
 
 ## 安装与使用
 
-### 从 GitHub 安装（推荐）
+### 从 npm 安装（推荐）
+
+包名：`dsh-token-thrift`（[npm 包页面](https://www.npmjs.com/package/dsh-token-thrift)）。插件是纯 ESM JavaScript，无第三方依赖、无安装脚本、无需构建，装完即生效。
+
+```powershell
+# 安装到 web profile（例如 DSH Web）；桌面端把 web 换成 desktop
+dsh plugin --profile web add dsh-token-thrift
+```
+
+### 从 GitHub 安装（备选）
 
 仓库地址：<https://github.com/AKAPatience/dsh-token-thrift>。插件是纯 ESM JavaScript，无第三方依赖、无安装脚本、无需构建，装完即生效。
 
@@ -38,9 +47,9 @@ Token Thrift is a **host-only, zero-dependency DeepSeek Harness (DSH) plugin** t
 dsh plugin --profile web add github:AKAPatience/dsh-token-thrift
 ```
 
-也可以在 DSH 的 Plugins 页面用 **Add plugin** 填入 `github:AKAPatience/dsh-token-thrift`，或让 Agent 调用 `plugin_manager` 的 `install_bundle`（目标为 GitHub 安装 spec 或本地插件目录）。从 GitHub 源码安装时，DSH 会拉取仓库 `main` 分支的提交；需要可复现安装时请锁定到某个 commit 或 Release。
+也可以在 DSH 的 Plugins 页面用 **Add plugin** 填入 `github:AKAPatience/dsh-token-thrift`，或让 Agent 调用 `plugin_manager` 的 `install_bundle`（目标为 GitHub 安装 spec 或本地插件目录）。从 GitHub 源码安装时，DSH 会拉取仓库 `main` 分支的提交；需要可复现安装时请锁定到某个 commit 或 Release v1.1.0。
 
-> npm 包尚未发布（本机 npm 未登录）；`package.json` 已补齐公开发布所需的 `repository`、`license` 等字段，维护者登录后可直接 `npm publish`。在 npm 版本发布前，请使用上面的 GitHub 安装命令。
+> npm 已发布 `dsh-token-thrift@1.1.0`（2026-12-25）。优先使用上面的 npm 安装命令；GitHub 源码安装保留作为备选。
 
 ### 本地开发目录安装
 
