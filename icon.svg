@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="ttFunnel" x1="7" y1="17" x2="28" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2FA08F"/>
+      <stop offset="1" stop-color="#1C6E66"/>
+    </linearGradient>
+    <linearGradient id="ttCoin" x1="14" y1="6" x2="22" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0C15A"/>
+      <stop offset="1" stop-color="#D29A35"/>
+    </linearGradient>
+  </defs>
+  <circle cx="18" cy="10" r="4.6" fill="url(#ttCoin)"/>
+  <circle cx="18" cy="10" r="2.8" stroke="#A8721F" stroke-width="0.9" fill="none"/>
+  <path d="M6 17.5 H30 L21.8 26 V30.6 L14.2 28.6 V26 Z" fill="url(#ttFunnel)"/>
+  <path d="M9.2 19.4 H26.8" stroke="#8FDBCC" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/>
+</svg>

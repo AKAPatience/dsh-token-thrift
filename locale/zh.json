@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Token Thrift（工具结果节俭）",
+    "description": "在工具结果写入会话前做确定性的瘦身与去重。词法级压缩只去掉 JSON 字符串外的空白（逐字节保真）；同构扁平对象数组可编码为 {__token_thrift_table__:{cols,rows}} 的合法 JSON 表（信息无损，但解析后的结构变为列/行表）。超出预算且数字字面量都能安全往返时，输出仍是合法 JSON 的摘要 {__token_thrift__:{trimmed,full_result},data}，凭 spill 路径可取回完整原文；含超过 2^53-1 的整数或 1.50/1e3/-0 等非规范数字时跳过解析式变换，退回保留首尾并救回报错行的文本窗口。120 秒内字节相同的重复结果折叠为带可读 spill 路径的指针：首次已裁剪则复用其 spill，否则先落盘原文，落盘失败就不折叠。预算按上下文压力自适应。仅 Host 侧，不改写历史，新增 token_thrift 工具查看/重置估算节省量、有效预算与跳过原因。JSON 摘要的“仍是合法 JSON”保证到内置 dsh-spill-policy 再次裁剪之前：请保持 maxResultTokens × lowFactor 小于内置 maxInlineTokens（desktop 基线 12500；本插件默认最多 2400）。"
+  }
+}

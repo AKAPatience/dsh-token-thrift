@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Token Thrift",
+    "description": "Slenderizes and deduplicates tool results before they enter the session. A lexer removes JSON whitespace byte-faithfully; homogeneous flat-object arrays can become a {__token_thrift_table__:{cols,rows}} JSON table (information-preserving, parsed shape changes). Over budget, with only safely round-tripping numbers, it returns a valid-JSON digest {__token_thrift__:{trimmed,full_result},data} whose spill path recovers the full original; unsafe integers such as > 2^53-1 or non-canonical literals skip parsed transforms and fall back to a head/tail text window that rescues error-like lines. Identical results within 120 s fold into a pointer carrying a readable spill path; the original is spilled first and folding is refused if that fails. The budget adapts to context pressure. Host-only; adds the token_thrift status/reset tool and never rewrites history. JSON digest parseability holds until a later host post-processor such as built-in dsh-spill-policy trims it again: keep maxResultTokens x lowFactor below that policy's maxInlineTokens (desktop baseline 12500; this plugin defaults to at most 2400)."
+  }
+}

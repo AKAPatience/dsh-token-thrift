@@ -1,0 +1,58 @@
+{
+  "name": "dsh-token-thrift",
+  "version": "1.1.0",
+  "private": false,
+  "description": "Host-only DeepSeek Harness plugin that slims, deduplicates and recoverably trims tool results before they enter the session, with deterministic savings accounting.",
+  "license": "MIT",
+  "author": "AKAPatience",
+  "homepage": "https://github.com/AKAPatience/dsh-token-thrift#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AKAPatience/dsh-token-thrift.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AKAPatience/dsh-token-thrift/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "token-saving",
+    "context-management",
+    "tool-output",
+    "compression"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "engine.mjs",
+    "core.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "README.md",
+    "scripts",
+    "test"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

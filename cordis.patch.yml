@@ -1,0 +1,4 @@
+- insert:
+    - id: token-thrift
+      name: dsh-token-thrift
+      config: {}
