@@ -1,7 +1,7 @@
 /**
  * Token Thrift — a host-only DeepSeek Harness bundle.
  *
- * Extension points used (verified against DSH 0.3.0-rc.4 and 0.3.0-rc.5):
+ * Extension points used (verified against DSH 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1):
  *  - `tools/post-execute` waterfall: replace the model-facing content of a
  *    successful tool result before it is committed to the session.
  *  - `ctx.spillStore.saveText` (optional): persist the complete original when

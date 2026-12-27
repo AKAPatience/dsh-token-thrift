@@ -4,7 +4,7 @@
 
 一个仅 Host 侧、零第三方依赖的 DeepSeek Harness（DSH）插件：**在工具结果写入会话之前**给它做确定性的瘦身，让之后每一次模型请求都少带一些无用文字。任何有损路径（裁剪或去重折叠）都先由宿主把**完整原文**写入本地 spill 文件，替代文本里一定带有可 `read`/`grep` 的路径；spill 不可用或写入失败时不折叠、不裁剪。
 
-> 运行环境：DSH `0.3.0-rc.4` 与 `0.3.0-rc.5` 实测可用（`engines.dsh: ^0.3.0-rc.4`）。行 id：`token-thrift`。当前版本：`1.1.0`。
+> 运行环境：DSH `0.3.0-rc.4`、`0.3.0-rc.5` 与 `0.4.0-rc.1` 实测可用（`engines.dsh: ^0.3.0-rc.4 || ^0.4.0-rc.1`）。行 id：`token-thrift`。当前版本：`1.2.0`。
 
 ### English overview
 
@@ -47,9 +47,9 @@ dsh plugin --profile web add dsh-token-thrift
 dsh plugin --profile web add github:AKAPatience/dsh-token-thrift
 ```
 
-也可以在 DSH 的 Plugins 页面用 **Add plugin** 填入 `github:AKAPatience/dsh-token-thrift`，或让 Agent 调用 `plugin_manager` 的 `install_bundle`（目标为 GitHub 安装 spec 或本地插件目录）。从 GitHub 源码安装时，DSH 会拉取仓库 `main` 分支的提交；需要可复现安装时请锁定到某个 commit 或 Release v1.1.0。
+也可以在 DSH 的 Plugins 页面用 **Add plugin** 填入 `github:AKAPatience/dsh-token-thrift`，或让 Agent 调用 `plugin_manager` 的 `install_bundle`（目标为 GitHub 安装 spec 或本地插件目录）。从 GitHub 源码安装时，DSH 会拉取仓库 `main` 分支的提交；需要可复现安装时请锁定到某个 commit 或 Release v1.2.0。
 
-> npm 已发布 `dsh-token-thrift@1.1.0`（2026-12-25）。优先使用上面的 npm 安装命令；GitHub 源码安装保留作为备选。
+> npm 已发布 `dsh-token-thrift@1.2.0`（2026-12-27）。优先使用上面的 npm 安装命令；GitHub 源码安装保留作为备选。`1.2.0` 只调整了兼容声明与文档、没有改运行时代码：它把兼容范围扩展到 `0.4.0-rc.1` 所在的 `0.4.x` 线，同时保留对 `0.3.0-rc.4` / `0.3.0-rc.5` 的支持；使用 DSH `0.4.0-rc.1` 的 profile 需要 `1.2.0` 或更新版本。
 
 ### 本地开发目录安装
 
@@ -59,7 +59,7 @@ dsh plugin --profile web add github:AKAPatience/dsh-token-thrift
 { "action": "install_bundle", "target": "<本插件的绝对路径>" }
 ```
 
-**本机状态（2026-12-25）**：`desktop` profile 通过 `link:` 加载本地工作区目录（`dsh-token-thrift 1.1.0`，`enabled: true`，bundle 已选中），并在升级后的 DSH `0.3.0-rc.5` 上实测监听仍然生效。
+**本机状态（2026-12-27）**：`desktop` profile 通过 `link:` 加载本地工作区目录，bundle 已选中且 `enabled: true`；工作区版本已更新为 `dsh-token-thrift 1.2.0`。历史实测在 DSH `0.3.0-rc.5` 上监听生效；新版本的 `0.4.0-rc.1` 兼容性在隔离 profile 中验证，见下方“实测与验证”。
 
 安装后无需任何命令，监听立即对新产生的工具结果生效。若 profile 启用了 `@noob-stupid/dsh-plugin-console` 这类工具治理，新注册的非宿主工具初始会被目录化隐藏；让模型调用 `plugin_console_tool_search` 搜索 `token_thrift`，再调用 `plugin_console_tool_activate`（`names: ["token_thrift"]`），下一步起就会出现在工具表里。**不激活该工具也不影响裁剪监听。** 查看/重置节省情况只需让模型调用内置小工具 `token_thrift`：
 
@@ -109,7 +109,8 @@ dsh plugin --profile web add github:AKAPatience/dsh-token-thrift
 
 ## 实测与验证
 
-- **发布前复验（2026-12-25，DSH `0.3.0-rc.5`）**：`node --check` 通过，`node --test` 47/47 通过；在本机已安装的 `desktop` profile 中，升级后的宿主仍将长工具输出裁剪为带 spill 路径的纯文本窗口，并成功处理了本会话中后续的工具结果，说明 1.1.0 与当前运行版本兼容。
+- **发布前复验（2026-12-27，DSH `0.4.0-rc.1`）**：在隔离的 `headless` profile 中用 DSH `0.4.0-rc.1` 官方运行时、Node `24.22.3` 和只负责发出工具调用的本地 mock 模型完成四轮真实工具结果验证（`link:` 安装 `1.2.0`；未改动本机正在使用的 `desktop` profile）。四轮结果分别是：59,008 字符的大 JSON 被转为 8,798 字符、带 `full_result` spill 路径的可解析摘要；同一输出再次返回时变成 311 字符的重复指针；4,157 字符的小 JSON 经无损表格编码为 2,241 字符；`token_thrift status` 返回 `ok: true`、`spillAvailable: true`、`meterAvailable: true`，记录 `events: 3`（`lossless: 1`、`compact: 1`、`dedupe: 1`），估算节省 28,816 tokens。`node --check` 通过，`node --test` 47/47 通过。这是真实 DSH 管线的工具输出验证，mock 模型只替代了模型响应；节省量仍是插件估算，不是供应商账单。
+- **历史复验（2026-12-25，DSH `0.3.0-rc.5`）**：`node --check` 通过，`node --test` 47/47 通过；在本机已安装的 `desktop` profile 中，升级后的宿主仍将长工具输出裁剪为带 spill 路径的纯文本窗口，并成功处理了本会话中后续的工具结果，说明 1.1.0 与 `0.3.0-rc.5` 兼容；1.2.0 未改运行时代码。
 - **单元测试**：`node --test` 共 47 个用例全部通过，覆盖：无损 JSON 词法压缩、大整数与非规范数字不被改写、`__proto__` 自有键安全保留、表格编码往返、合法 JSON 摘要、超长字符串、病态深层嵌套、文本窗口与错误行救援、单行字符窗口、阈值门槛、去重（未改写首次结果被记住；折叠前落盘；落盘失败不折叠；已裁剪首次结果复用其 spill 路径；边界大小不重复落盘）与窗口过期、跳过 `read`/报错/图片/value 替换/block、spill 失败降级、自适应预算、状态可解释性（有效预算、压力、跳过原因、lastDecision，查看账本本身不污染计数）、不安全数字 JSON 退回文本窗口时日志分类正确、跨会话统计与重置、宿主接线（`apply` 注册的监听与工具契约）。
 - **合成样例演示**（`node scripts/bench.mjs`，默认配置、生成的数据，仅说明机制强度，不代表任何真实会话）：
 
@@ -121,7 +122,7 @@ dsh plugin --profile web add github:AKAPatience/dsh-token-thrift
 | 同一份日志 12 秒后再次返回 | 18463 | 69 | 99.6% | 去重指针（含 spill 路径） |
 
 - **面向运行中 DSH 的静态核对**：用 `cordis_inspect` 确认当前版本 `0.3.0-rc.4` 的 `tools/post-execute` 瀑布签名、`spillStore.saveText` / `tokenMeter.contextPressure` / `tools.register` 契约；并用安装包内 `@deepseek-ai/dsh-tools` 自身的 `assertSupportedJsonSchema`、`validateJsonSchemaValue` 校验了本插件 `token_thrift` 的 `parameters` 与 `output.schema`（与官方 `defineTool` 生成的形状一致）。`npm pack --dry-run` 确认打包含全部运行时文件、清单、locale、图标、README、测试与演示脚本。
-- **真实宿主验证（本机 `desktop` profile，安装后的同一会话）**：首次调用因无审批通道失败；用户确认安装后重试 `plugin_manager install_bundle`，返回 `stage: enable`、`application: applied`、`enabled: true`、`warnings: []`，profile 的 `package.json` 中可见 `dsh-token-thrift: link:...plugins/dsh-token-thrift` 且 bundle 已选中。随后在当前会话实际观察到：
+- **真实宿主验证（2026-12-25，本机 `desktop` profile，DSH `0.3.0-rc.5`，安装后的同一会话）**：首次调用因无审批通道失败；用户确认安装后重试 `plugin_manager install_bundle`，返回 `stage: enable`、`application: applied`、`enabled: true`、`warnings: []`，profile 的 `package.json` 中可见 `dsh-token-thrift: link:...plugins/dsh-token-thrift` 且 bundle 已选中。随后在当前会话实际观察到：
   1. `cordis_inspect Tool.listTools`（全量约 1.68 万估算 token）的返回被替换为合法 JSON 摘要：`{"__token_thrift__":{"trimmed":true,"full_result":"...\\727de3825b17-cordis_inspect.txt"},"data":{...}}`，省略项/键分别以 `__thrift_omitted_items__`、`__thrift_omitted_keys__` 计数，完整原文可由 `full_result` 路径读取。
   2. `cordis_inspect Service.listService` 的 `referencedTypes` 数组被无损表格编码为 `__token_thrift_table__{cols,rows}`，其余内容原样保留。
   3. 420 行 `pwsh` 日志输出被裁剪为前 25 行 + 后 20 行，中段救回 `L257: ERROR [worker-7] connection refused ...` 与 `L258: Traceback ...` 两行，末尾给出 `Full original saved at: ...\\f0f6c951e7dc-pwsh.txt`。

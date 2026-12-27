@@ -3,6 +3,20 @@
 All notable changes to `dsh-token-thrift` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-27
+
+### Changed
+
+- Expanded the DSH compatibility declaration in `engines.dsh` to `^0.3.0-rc.4 || ^0.4.0-rc.1`, adding DSH `0.4.0-rc.1` (and the rest of the `0.4.x` line) while retaining `0.3.0-rc.4` / `0.3.0-rc.5` support. DSH `0.4.0-rc.1` rejects `1.1.0` because of its narrower engine range.
+- Updated the README version, install and verification notes for the new release.
+- Runtime code (`index.js`, `engine.mjs`, `core.mjs`), default configuration and dependency set are unchanged from `1.1.0`.
+
+### Verified
+
+- Audited the extension points used by the plugin against the `0.4.0-rc.1` runtime packages (`tools/post-execute`, `tools.register`, `spillStore.saveText`, `tokenMeter.contextPressure`).
+- Installed `1.2.0` via `link:` into an isolated DSH `0.4.0-rc.1` headless profile and exercised it with real tool results driven by a local mock model: recoverable JSON compaction with a spill path, duplicate-result folding, lossless tabular JSON encoding, and `token_thrift status` reporting `ok: true`, `spillAvailable: true`, `meterAvailable: true`. All 47 tests pass.
+- Published to npm as `dsh-token-thrift@1.2.0` and tagged GitHub Release `v1.2.0`.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added
